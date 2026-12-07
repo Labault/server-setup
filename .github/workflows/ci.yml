@@ -16,7 +16,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: EditorConfig
-        uses: editorconfig-checker/action-editorconfig-checker@v3.0.0
+        uses: editorconfig-checker/action-editorconfig-checker@51f63319f592f97930c73d9c46184d20bd206393 # v3.0.0
 
       - name: Shellcheck
         uses: ludeeus/action-shellcheck@2.0.0
