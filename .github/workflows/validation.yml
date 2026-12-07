@@ -14,11 +14,19 @@ permissions:
 
 jobs:
   container-harness:
-    name: container harness (minimal → docker → web)
+    name: container harness on Ubuntu ${{ matrix.ubuntu }} (minimal → docker → web)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every supported LTS (README, "Target & support"). The runner stays on
+        # 24.04: only the disposable box under test changes release.
+        ubuntu: ["22.04", "24.04", "26.04"]
     steps:
       - uses: actions/checkout@v4
       - name: Run the validation harness
         run: ./run-all.sh
         working-directory: validation
+        env:
+          UBUNTU_VERSION: ${{ matrix.ubuntu }}

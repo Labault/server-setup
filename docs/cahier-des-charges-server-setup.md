@@ -29,6 +29,7 @@ Il manquait le maillon 3. Aujourd'hui, transformer un VPS Hetzner fraîchement s
 
 - **Utilisateur :** mono-utilisateur au départ (toi), forkable ensuite.
 - **Serveurs visés :** **Ubuntu LTS** (22.04 / 24.04) sur Hetzner Cloud — cible supportée **et testée**. Debian « marche probablement » mais n'est pas garanti.
+  - _Amendement du 7 décembre 2026 :_ **Ubuntu 26.04 LTS** est ajoutée aux versions prises en charge. « Pris en charge » et « testé » sont désormais distingués : le harnais en conteneur tourne sur les trois versions, et la validation sur vraie machine est suivie à part (README, « Target & support »).
 - **État de la box :** **fraîche**. Au premier run, on n'a qu'un accès root (clé, éventuellement mot de passe). Le script doit être **idempotent** : relançable sur une box déjà convergée sans rien casser ni redurcir deux fois.
 - **Exécution :** **run unique, non-interactif, en root.** Le coupe-circuit anti-lockout (§9.4) couvre la coupure SSH. On se reconnecte ensuite en `deploy` sudoer et on tape `server confirm`.
 
@@ -412,6 +413,7 @@ Squelette en **anglais** (cohérent avec la famille), enrichi par le repo : stac
 ### 11.4 Cibles & accès
 
 - **Ubuntu LTS 22.04 / 24.04** supporté + testé ; Debian non garanti.
+  - _Amendement du 7 décembre 2026 :_ ajout d'**Ubuntu 26.04 LTS** (prise en charge, harnais en conteneur). Sur 26.04, l'unité `timesync` garde `systemd-timesyncd` et remplace chrony, le démon par défaut de la version (perte de NTS assumée).
 - **`push-to-deploy` est public** → clone HTTPS, **zéro credential** côté `server-setup`. Le seul geste connexe est le pré-seed `known_hosts` GitHub (D7), utile pour les pulls SSH des **repos d'app** que le webhook fera plus tard.
 
 ---

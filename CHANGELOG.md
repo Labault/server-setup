@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Ubuntu 26.04 LTS is supported, alongside 22.04 and 24.04. No convergence code
+  changed: the Docker apt repo has a `resolute` suite, sudo-rs's `visudo -cf`
+  validates the sudoers drop-in, and the Rust coreutils behave like GNU on every
+  option the CLI uses. One default differs and is kept on purpose: 26.04 ships
+  chrony (with NTS), and the `timesync` unit still replaces it with
+  `systemd-timesyncd`. The README now separates "supported" from "tested" per
+  release; real-machine validation of 26.04 is pending.
+- The validation harness takes `UBUNTU_VERSION` (default 24.04) and CI runs it
+  on 22.04, 24.04 and 26.04. Until now only 24.04 was exercised.
+
 - `server setup --deploy-user <name>` converges a non-root sudoer under a name of
   your choice instead of `deploy` (handy on images that already ship an `ubuntu`
   account). The name is persisted as `deploy_user` in `state.yaml` and read back

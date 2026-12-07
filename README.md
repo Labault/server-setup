@@ -59,7 +59,7 @@ no-op.
 
 ## Quick start
 
-On a fresh Ubuntu 22.04 / 24.04 box, as root:
+On a fresh Ubuntu 22.04 / 24.04 / 26.04 box, as root:
 
 ```sh
 git clone https://github.com/Labault/server-setup.git /opt/server-setup
@@ -154,8 +154,27 @@ See [docs/architecture.md](docs/architecture.md) for the layered Bash codebase
 
 ## Target & support
 
-- **Ubuntu LTS 22.04 / 24.04** on Hetzner Cloud, supported and tested. Debian
-  probably works but isn't guaranteed.
+- **Ubuntu LTS 22.04 / 24.04 / 26.04**, supported. Debian probably works but isn't
+  guaranteed. Built for Hetzner Cloud, nothing in it is Hetzner-specific.
+- "Supported" and "tested" are not the same claim, so here is what each release
+  has actually been through:
+
+  | Release | Supported | Container harness (CI, every push) | Real machine |
+  | --- | --- | --- | --- |
+  | 22.04 Jammy | yes | yes | never |
+  | 24.04 Noble | yes | yes | yes (Hetzner VPS) |
+  | 26.04 Resolute | yes | yes | pending |
+
+  The container harness converges `minimal → docker → web` on a disposable box of
+  that release ([validation/README.md](validation/README.md)). It can't prove the
+  real `swapon` nor the real remote SSH reload: that half needs a real machine,
+  and only 24.04 has been through it so far.
+- **26.04 differs on two defaults.** `sudo` is `sudo-rs` (its `visudo -cf` and
+  `NOPASSWD` drop-in work as with classic sudo, proven by the harness). And the
+  release ships **chrony** (with NTS) as its time daemon: the `timesync` unit
+  still replaces it with `systemd-timesyncd`, the one NTP path on every release.
+  That's a deliberate choice, it costs you NTS on 26.04
+  ([docs/profiles/minimal.md](docs/profiles/minimal.md#time-sync)).
 - A **fresh** box: at first run you have only root access. The convergence is
   idempotent, run it again on a converged box and nothing re-runs.
 

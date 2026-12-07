@@ -10,14 +10,16 @@
 # runner. The two things a container physically can't do (swapon; the real,
 # lock-you-out SSH reload) are dogfooded on the real VPS instead — see README.md.
 #
-# Usage: ./run-all.sh [--keep] [case-prefix...]
+# Usage: [UBUNTU_VERSION=26.04] ./run-all.sh [--keep] [case-prefix...]
+#        UBUNTU_VERSION picks the box's release (default 24.04; CI runs a matrix)
 #        ./run-all.sh 03 09      # run only cases starting with 03 / 09
 #        ./run-all.sh --keep     # leave the box running for inspection
 set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/.." && pwd)"
-IMAGE="server-setup-validation:latest"
+UBUNTU_VERSION="${UBUNTU_VERSION:-24.04}"
+IMAGE="server-setup-validation:${UBUNTU_VERSION}"
 BOX="server-setup-validation"
 export SERVER_REPO="$REPO"
 export SERVER_BOX="$BOX"
@@ -45,8 +47,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-echo "• building the validation box image…" >&2
-docker build -q -t "$IMAGE" "$HERE/box" >/dev/null
+echo "• building the validation box image (Ubuntu ${UBUNTU_VERSION})…" >&2
+docker build -q --build-arg UBUNTU_VERSION="$UBUNTU_VERSION" -t "$IMAGE" "$HERE/box" >/dev/null
 
 echo "• starting the box…" >&2
 docker rm -f "$BOX" >/dev/null 2>&1 || true

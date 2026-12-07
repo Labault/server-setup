@@ -19,7 +19,7 @@ None. Every unit uses tools already on a base Ubuntu image (`useradd`, `ufw`,
 | `unattended-upgrades` | auto security updates + **auto-reboot at 04:00** | apt drop-in + assertion |
 | `timezone` | **UTC** by default, `--timezone <tz>` to override | assertion |
 | `locale` | `en_US.UTF-8` generated and set | assertion |
-| `timesync` | `systemd-timesyncd` enabled | assertion |
+| `timesync` | `systemd-timesyncd` enabled, a competing NTP daemon (chrony, ntp, ntpsec) removed | assertion |
 | `swap` | `/swapfile` **2 GiB** + `vm.swappiness=10`, idempotent (won't recreate a healthy swap) | assertion |
 | `journald-cap` | `SystemMaxUse` capped so logs never eat the disk | journald drop-in + assertion |
 | `github-known-hosts` | GitHub's Ed25519 host key **pinned** into `ssh_known_hosts` (not trust-on-first-use) | assertion |
@@ -39,6 +39,25 @@ loopback key self-test → arm a 10-minute `systemd-run` dead-man's switch →
 `reload` (never `restart`). Reconnect as `deploy` and `server confirm` within the
 window, or it rolls back automatically. **Confirm before any reboot** (the timer
 lives in memory).
+
+## Time sync
+
+One NTP path on every release: `systemd-timesyncd`. If another daemon owns the
+clock (chrony, ntp, ntpsec), the unit removes it so two daemons never fight.
+
+Ubuntu 26.04 (from 25.10 on) ships **chrony** as its default time daemon, with
+NTS (authenticated NTP) against Ubuntu's servers. On 26.04 the unit therefore
+replaces the distribution's default and **gives up NTS**. That's assumed for now:
+one path, identical on 22.04, 24.04 and 26.04. Adopting chrony on 26.04 would be
+a separate decision (a second code path to maintain).
+
+## sudo on 26.04
+
+From 25.10 on, Ubuntu's `sudo` and `visudo` come from **sudo-rs**. Nothing
+changes for this profile: `visudo -cf` validates the generated drop-in, the
+`NOPASSWD` rule works, and `/etc/sudoers.d` is still included. The drop-in's
+name (`90-server-setup-deploy`) has no dot on purpose: sudo, like sudo-rs, skips
+files whose name contains one.
 
 ## The deploy user's name
 

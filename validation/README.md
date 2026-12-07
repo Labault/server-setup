@@ -9,7 +9,12 @@ packages, writing system files, opening the firewall, cutting over SSH.
 cd validation && ./run-all.sh          # run every case
 ./run-all.sh 03 09                      # run only cases starting with 03 / 09
 ./run-all.sh --keep                     # leave the box up to poke at it
+UBUNTU_VERSION=26.04 ./run-all.sh       # pick the box's release (default 24.04)
 ```
+
+CI runs the harness once per supported release (22.04, 24.04, 26.04). The box
+follows its release's defaults: from 25.10 on it ships `sudo-rs` instead of the
+classic `sudo`, like a real image does.
 
 ## Why a container (the D15 asymmetry)
 

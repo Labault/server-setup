@@ -11,15 +11,25 @@
 # must install it (a box that ships it would mask that bug, and once did). We DO
 # ship chrony, a competing NTP daemon, so the convergence's purge-the-rival path
 # is actually exercised: a real box may arrive with chrony owning the clock.
-FROM ubuntu:24.04
+# (Since 25.10 chrony is even Ubuntu's own default, so on 26.04 this IS reality.)
+#
+# UBUNTU_VERSION picks the release under test (the CI matrix runs every supported
+# LTS). The sudo flavour follows the release: from 25.10 on, Ubuntu ships sudo-rs
+# as its `sudo` (and its own `visudo`), so the box installs that rather than the
+# classic `sudo` package, which would hide a sudo-rs incompatibility.
+ARG UBUNTU_VERSION=24.04
+FROM ubuntu:${UBUNTU_VERSION}
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV container=docker
 
-RUN apt-get update -qq && \
+RUN . /etc/os-release && \
+    sudo_pkg=sudo && \
+    if dpkg --compare-versions "$VERSION_ID" ge 25.10; then sudo_pkg=sudo-rs; fi && \
+    apt-get update -qq && \
     apt-get install -y -qq --no-install-recommends \
         systemd systemd-sysv chrony \
-        sudo iproute2 ca-certificates curl gnupg openssh-server && \
+        "$sudo_pkg" iproute2 ca-certificates curl gnupg openssh-server && \
     systemctl enable ssh && \
     apt-get clean && rm -rf /var/lib/apt/lists/* /var/log/*
 
