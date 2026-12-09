@@ -24,7 +24,7 @@ None. Every unit uses tools already on a base Ubuntu image (`useradd`, `ufw`,
 | `journald-cap` | `SystemMaxUse` capped so logs never eat the disk | journald drop-in + assertion |
 | `github-known-hosts` | GitHub's Ed25519 host key **pinned** into `ssh_known_hosts` (not trust-on-first-use) | assertion |
 | `sysctl-baseline` | **empty by default**; network hardening only under `--paranoid` | sysctl drop-in + assertion |
-| `ssh-hardening` | root off, password off, pubkey only, applied through the **anti-lockout cutover** (§9.4) | `99-server-setup.conf` + assertion |
+| `ssh-hardening` | root off, password off, pubkey only, applied through the **anti-lockout cutover** (§9.4) | `00-server-setup.conf` + assertion |
 
 ## The firewall
 
@@ -39,6 +39,14 @@ loopback key self-test → arm a 10-minute `systemd-run` dead-man's switch →
 `reload` (never `restart`). Reconnect as `deploy` and `server confirm` within the
 window, or it rolls back automatically. **Confirm before any reboot** (the timer
 lives in memory).
+
+The drop-in is `00-server-setup.conf`, not `99-`: sshd keeps the **first** value
+it reads, drop-ins in lexical order. Cloud images often ship
+`50-cloud-init.conf` with `PasswordAuthentication yes` (OVH's Ubuntu 26.04 does),
+and a `99-` file would lose to it. We never touch cloud-init's file; ours simply
+comes first. A box converged before the rename still has `99-server-setup.conf`:
+`doctor` reports `ssh-hardening` as drift until the next `setup`, which backs it
+up and removes it (without arming the dead-man's switch, SSH is already hardened).
 
 ## Time sync
 

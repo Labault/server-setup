@@ -16,7 +16,7 @@ box "write the admin public-key file" \
 # Go fully keyless (root AND deploy) and drop our SSH config so the cutover must
 # actually re-run. With no admin file this is exactly the lockout case 53 refuses.
 box "go keyless (root + deploy) + un-harden so the cutover must re-run" \
-  "rm -f /root/.ssh/authorized_keys /home/deploy/.ssh/authorized_keys /etc/ssh/sshd_config.d/99-server-setup.conf && systemctl reload ssh"
+  "rm -f /root/.ssh/authorized_keys /home/deploy/.ssh/authorized_keys /etc/ssh/sshd_config.d/00-server-setup.conf && systemctl reload ssh"
 
 # No --allow-keyless-ssh-cutover: the ONLY thing that can satisfy the key gate is
 # the admin key we hand in. swap may fail on this host, so we don't assert the
@@ -38,7 +38,7 @@ check "authorized_keys is owned by deploy" \
 check "the cutover proceeded (not refused)" "$(out_hasnt 'refusing the SSH cutover')"
 check "ssh-hardening ran" "$(out_has 'ssh-hardening')"
 check "drop-in installed by the cutover" \
-  "$(box_ok '[ -f /etc/ssh/sshd_config.d/99-server-setup.conf ]')"
+  "$(box_ok '[ -f /etc/ssh/sshd_config.d/00-server-setup.conf ]')"
 
 # Idempotent: re-seeding from the same file must not duplicate the key.
 server "re-run with the same --authorized-keys" \

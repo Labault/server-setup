@@ -116,7 +116,7 @@ unit_managed_file() {
   unattended-upgrades) printf '%s\t%s\n' "/etc/apt/apt.conf.d/52-server-setup.conf" "$SERVER_ROOT/templates/unattended/52-server-setup.conf" ;;
   journald-cap) printf '%s\t%s\n' "/etc/systemd/journald.conf.d/99-server-setup.conf" "$SERVER_ROOT/templates/journald/99-server-setup.conf" ;;
   sysctl-baseline) printf '%s\t%s\n' "/etc/sysctl.d/99-server-setup.conf" "$(sysctl_template)" ;;
-  ssh-hardening) printf '%s\t%s\n' "/etc/ssh/sshd_config.d/99-server-setup.conf" "$SERVER_ROOT/templates/ssh/99-server-setup.conf" ;;
+  ssh-hardening) printf '%s\t%s\n' "$SSH_DROPIN" "$SERVER_ROOT/templates/ssh/00-server-setup.conf" ;;
   docker-daemon-json) printf '%s\t%s\n' "/etc/docker/daemon.json" "$SERVER_ROOT/templates/docker/daemon.json" ;;
   *) : ;;
   esac
@@ -498,8 +498,8 @@ EOF
 #   4. `systemctl reload ssh` — never restart.
 #   5. print the reconnect/confirm instruction (incl. the reboot-edge warning).
 do_ssh_hardening() {
-  local tpl="$SERVER_ROOT/templates/ssh/99-server-setup.conf"
-  local dropin=/etc/ssh/sshd_config.d/99-server-setup.conf
+  local tpl="$SERVER_ROOT/templates/ssh/00-server-setup.conf"
+  local dropin="$SSH_DROPIN"
 
   # Fail-fast safety gate (§9.4): the self-test validates the CONFIG with an
   # EPHEMERAL key, so a passing self-test does NOT prove you can reconnect as
@@ -562,12 +562,39 @@ do_ssh_hardening() {
   systemctl reload ssh 2>/dev/null || systemctl reload sshd 2>/dev/null ||
     die "failed to reload ssh"
 
+  # Migration: a box converged before the rename still carries the legacy 99-
+  # drop-in. Remove it only on a pass that did NOT arm (SSH was already
+  # hardened): the content is identical, so nothing gets more permissive, and
+  # the rollback never has a second file to restore. An arming pass leaves it
+  # (harmless duplicate); assert_ssh_hardening reports it as drift, so the next
+  # setup removes it.
+  if [[ "$arm" == 0 ]]; then
+    remove_legacy_ssh_dropin || return 1
+  fi
+
   # Step 5: the instruction.
   if [[ "$arm" == 1 ]]; then
     log_warn "SSH hardened: root login OFF, password auth OFF. Anti-lockout armed for ${window}."
     log_warn "Reconnect as '${DEPLOY_USER}' by key and run 'server confirm' within ${window}, or SSH ROLLS BACK automatically."
     log_warn "A reboot during the window loses the timer — CONFIRM BEFORE ANY REBOOT."
   fi
+}
+
+# remove_legacy_ssh_dropin -> back up and remove the pre-rename 99- drop-in, then
+# validate and reload. No-op when it's absent.
+remove_legacy_ssh_dropin() {
+  [[ -f "$SSH_LEGACY_DROPIN" ]] || return 0
+  local bak
+  bak="$(backup_file "$SSH_LEGACY_DROPIN")"
+  log_info "migrating the SSH drop-in: removed legacy ${SSH_LEGACY_DROPIN} (backup: ${bak})"
+  rm -f -- "$SSH_LEGACY_DROPIN"
+  sshd -t 2>/dev/null || {
+    cp -a -- "$bak" "$SSH_LEGACY_DROPIN"
+    log_error "sshd -t failed without the legacy drop-in — restored it"
+    return 1
+  }
+  systemctl reload ssh 2>/dev/null || systemctl reload sshd 2>/dev/null ||
+    die "failed to reload ssh"
 }
 
 # --- docker profile actions (units 13–15, CDC §6.2) ------------------------

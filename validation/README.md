@@ -75,5 +75,7 @@ everything else, on every push.
 | 50 | fail-not-root | a mutating command refuses to run as non-root |
 | 51 | fail-unknown-profile | an unknown profile is refused |
 | 52 | fail-bad-sudoers | a sudoers that fails `visudo -cf` aborts without installing |
+| 59 | cloud-init-password-dropin | a cloud-init `50-` drop-in re-enabling passwords can't defeat the cutover |
+| 60 | legacy-ssh-dropin-migration | the pre-rename `99-` SSH drop-in is migrated, never armed |
 
 Each case writes `output.log` and `RESULT.txt` into its own folder (git-ignored).

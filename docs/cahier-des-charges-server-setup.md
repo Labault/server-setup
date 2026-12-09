@@ -144,7 +144,7 @@ Pour chaque unité : ce qu'elle fait, le **fichier managé** déposé (le cas é
 |9|**Cap journald**|`SystemMaxUse` plafonné (drop-in `journald.conf.d`)|`minimal`|
 |10|**`known_hosts` GitHub**|`github.com` pré-semé (pour les pulls SSH des app repos _plus tard_, côté push-to-deploy)|`minimal`|
 |11|**Baseline `sysctl`**|drop-in **vide** par défaut ; tout le hardening réseau derrière `--paranoid` (D6)|`minimal`|
-|12|**Drop-in SSH**|`99-server-setup.conf` : root off, password off, pubkey only — **séquence de cutover dédiée** (§9.3)|`minimal`|
+|12|**Drop-in SSH**|`00-server-setup.conf` (ex-`99-`, voir §10.2) : root off, password off, pubkey only — **séquence de cutover dédiée** (§9.3)|`minimal`|
 
 ### 6.2 Profil `docker` — runtime conteneur (`extends: minimal`)
 
@@ -223,7 +223,7 @@ server-setup/
 │   ├── deadman.sh              # coupe-circuit systemd-run --on-active + rollback
 │   └── bincheck.sh             # garde des binaires requis (par profil)
 ├── templates/                  # fichiers SYSTÈME managés (drop-ins), dest = chemins absolus
-│   ├── ssh/99-server-setup.conf
+│   ├── ssh/00-server-setup.conf
 │   ├── fail2ban/jail.local
 │   ├── unattended/52-server-setup.conf
 │   ├── sysctl/99-server-setup.conf      # vide hors --paranoid
@@ -257,7 +257,7 @@ Et voici ce qui **atterrit sur le serveur** après `server setup --profile web` 
 /usr/local/bin/server                         # symlink -> /opt/server-setup/bin/server
 /opt/server-setup/                            # le clone (cible de `server update`)
 /var/lib/server-setup/state.yaml              # état : profil + version + fichiers (hash) + assertions
-/etc/ssh/sshd_config.d/99-server-setup.conf   # root off, password off, pubkey only
+/etc/ssh/sshd_config.d/00-server-setup.conf   # root off, password off, pubkey only
 /etc/fail2ban/jail.local
 /etc/apt/apt.conf.d/52-server-setup.conf      # unattended-upgrades
 /etc/sysctl.d/99-server-setup.conf            # vide hors --paranoid
@@ -346,9 +346,11 @@ assertions:                          # nature 2 : prédicats re-vérifiables
 
 Lu par `server doctor`, **jamais édité à la main**. Le double champ version/commit permet de savoir non seulement « quelle version » mais « depuis quel commit exact » la box a été convergée. Les champs `timezone` et `paranoid` mémorisent les réglages passés à `setup` (qui ne se devinent ni par un hash ni par un prédicat) pour que `doctor` ré-évalue avec les **mêmes** valeurs et ne signale pas de fausse dérive ; un vieux `state.yaml` sans ces champs reste lisible (repli : `UTC`, et `paranoid` dérivé du drop-in sysctl).
 
-### 10.2 Drop-in SSH (`99-server-setup.conf`)
+### 10.2 Drop-in SSH (`00-server-setup.conf`)
 
 `PermitRootLogin no`, `PasswordAuthentication no`, `PubkeyAuthentication yes`, `KbdInteractiveAuthentication no`. Déposé en drop-in (`sshd_config.d`), **jamais** en éditant `sshd_config` directement. Validé par `sshd -t` avant tout reload (§9.4).
+
+_Amendement du 9 décembre 2026 :_ le drop-in s'appelait `99-server-setup.conf`. sshd retient la **première** valeur lue et lit les drop-ins dans l'ordre lexical : sur une image cloud qui dépose `50-cloud-init.conf` avec `PasswordAuthentication yes` (constaté sur l'image Ubuntu 26.04 d'OVH), notre `99-` perdait et le cutover laissait les mots de passe ouverts. Il devient `00-server-setup.conf`, sans toucher au fichier de cloud-init. Migration : sur une box déjà durcie, `setup` sauvegarde puis supprime l'ancien `99-` (sans armer le coupe-circuit) ; tant qu'il reste, l'unité `ssh-hardening` est en dérive.
 
 ### 10.3 `daemon.json`
 

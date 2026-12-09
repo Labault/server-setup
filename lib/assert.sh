@@ -20,6 +20,12 @@
 DEPLOY_USER="${DEPLOY_USER:-deploy}"
 DEPLOY_SUDOERS="/etc/sudoers.d/90-server-setup-deploy"
 SWAP_FILE="/swapfile"
+# The SSH hardening drop-in. sshd keeps the FIRST value it reads, drop-ins in
+# lexical order, so ours is 00- to win over e.g. cloud-init's 50-cloud-init.conf.
+# Boxes converged before that rename carry it as 99-: the cutover removes that
+# legacy file, and until it does the unit reports drift.
+SSH_DROPIN="/etc/ssh/sshd_config.d/00-server-setup.conf"
+SSH_LEGACY_DROPIN="/etc/ssh/sshd_config.d/99-server-setup.conf"
 SWAP_SIZE_BYTES=$((2 * 1024 * 1024 * 1024)) # 2 GiB
 
 # --- Predicates (units 1–11; ssh-hardening/unit 12 is deferred to Prompt 3) ---
@@ -96,7 +102,8 @@ assert_github_known_hosts() {
 
 assert_ssh_hardening() {
   command -v sshd >/dev/null 2>&1 || return 1
-  [[ -f /etc/ssh/sshd_config.d/99-server-setup.conf ]] || return 1
+  [[ -f "$SSH_DROPIN" ]] || return 1
+  [[ ! -e "$SSH_LEGACY_DROPIN" ]] || return 1
   # Assert the EFFECTIVE running config (sshd -T), not just the file on disk, so
   # this stays true even if someone added an overriding drop-in later.
   local cfg

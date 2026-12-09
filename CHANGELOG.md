@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The SSH cutover left password authentication on for cloud images that ship
+  `/etc/ssh/sshd_config.d/50-cloud-init.conf` with `PasswordAuthentication yes`
+  (seen on OVH's Ubuntu 26.04 image). sshd keeps the first value it reads, and
+  our `99-server-setup.conf` came after cloud-init's file. The drop-in is now
+  `00-server-setup.conf`; cloud-init's file is left untouched. It never locked
+  anyone out (passwords stayed on, and `setup` reported `ssh-hardening` as
+  failed), but SSH was not hardened. **Migration:** on a box converged before this release,
+  `doctor` reports `ssh-hardening` as drift; re-run `server setup` and it backs
+  up and removes the old `99-server-setup.conf`, without arming the switch.
+  Validation cases `59-cloud-init-password-dropin` and
+  `60-legacy-ssh-dropin-migration`.
+
 ### Added
 
 - Ubuntu 26.04 LTS is supported, alongside 22.04 and 24.04. No convergence code

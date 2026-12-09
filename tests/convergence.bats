@@ -129,12 +129,12 @@ setup() {
 }
 
 @test "deadman rollback restores the previous drop-in, or removes it when new" {
-  run deadman_render_rollback /etc/ssh/sshd_config.d/99-server-setup.conf /var/lib/server-setup/ssh-rollback.prev
+  run deadman_render_rollback /etc/ssh/sshd_config.d/00-server-setup.conf /var/lib/server-setup/ssh-rollback.prev
   [ "$status" -eq 0 ]
   [[ "$output" == *"cp -a"* ]]
   [[ "$output" == *"reload ssh"* ]]
 
-  run deadman_render_rollback /etc/ssh/sshd_config.d/99-server-setup.conf ""
+  run deadman_render_rollback /etc/ssh/sshd_config.d/00-server-setup.conf ""
   [ "$status" -eq 0 ]
   [[ "$output" == *"rm -f"* ]]
   [[ "$output" == *"reload ssh"* ]]

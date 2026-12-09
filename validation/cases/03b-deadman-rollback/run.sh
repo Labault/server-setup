@@ -10,7 +10,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../_lib.sh"
 # The real lock-you-out reload on a live VPS stays dogfooded (D15) — this proves
 # the timer + rollback mechanics, which a container can do safely.
 
-DROPIN=/etc/ssh/sshd_config.d/99-server-setup.conf
+DROPIN=/etc/ssh/sshd_config.d/00-server-setup.conf
 PERMISSIVE="sshd -T 2>/dev/null | grep -qiE '^permitrootlogin (yes|prohibit-password|without-password|forced-commands-only)'"
 
 # 1. Make SSH permissive again (drop our drop-in + reload), so the next setup
