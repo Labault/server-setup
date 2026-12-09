@@ -147,7 +147,8 @@ Four things will bite you if you don't know them. They're by design.
   the CI runner's host (you don't cut root SSH on an ephemeral runner). See
   [validation/README.md](validation/README.md).
 - The genuinely destructive bits a container can't speak to (real `swapon`, the real
-  lock-you-out SSH reload) are dogfooded on the actual production VPS.
+  lock-you-out SSH reload) need a real machine. Which releases have been through
+  that is listed under [Target & support](#target--support).
 
 See [docs/architecture.md](docs/architecture.md) for the layered Bash codebase
 (`bin/server` → `lib/common` → `lib/cmd_*` → the converge/assert/state/deadman engine).
@@ -162,13 +163,13 @@ See [docs/architecture.md](docs/architecture.md) for the layered Bash codebase
   | Release | Supported | Container harness (CI, every push) | Real machine |
   | --- | --- | --- | --- |
   | 22.04 Jammy | yes | yes | never |
-  | 24.04 Noble | yes | yes | yes (Hetzner VPS) |
+  | 24.04 Noble | yes | yes | never |
   | 26.04 Resolute | yes | yes | yes (OVH VPS) |
 
   The container harness converges `minimal → docker → web` on a disposable box of
   that release ([validation/README.md](validation/README.md)). It can't prove the
   real `swapon` nor the real remote SSH reload: that half needs a real machine,
-  and 24.04 and 26.04 have been through it.
+  and only 26.04 has been through it so far.
 - **26.04 differs on two defaults.** `sudo` is `sudo-rs` (its `visudo -cf` and
   `NOPASSWD` drop-in work as with classic sudo, proven by the harness). And the
   release ships **chrony** (with NTS) as its time daemon: the `timesync` unit

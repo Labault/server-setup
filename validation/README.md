@@ -34,8 +34,8 @@ Two things physically don't work in a container, by design, not by bug:
 
 | Not reliable in a container | Why | Proven instead on… |
 |---|---|---|
-| `swap` unit | `swapon` is host-dependent inside a container — it works on some kernels (GitHub runners) and not others (overlay-backed Docker) | the real VPS (dogfooding) |
-| the real, lock-you-out SSH `reload` | the cutover runs here, but the only way to truly prove "you can still get in after root SSH is off" is a real remote session | the real VPS (dogfooding) |
+| `swap` unit | `swapon` is host-dependent inside a container — it works on some kernels (GitHub runners) and not others (overlay-backed Docker) | a real VPS |
+| the real, lock-you-out SSH `reload` | the cutover runs here, but the only way to truly prove "you can still get in after root SSH is off" is a real remote session | a real VPS |
 
 So in the container, the only unit that may drift is `swap` — everything else is
 green. Depending on the host there are **zero drifts (swap converged) or exactly
@@ -48,14 +48,17 @@ the VPS story.
 > `lib/deadman.sh` and the cutover. The container just can't speak to the one
 > guarantee that needs a remote network path.
 
-## Dogfooding on the real VPS (the destructive half)
+## On a real VPS (the destructive half)
 
 The truly destructive, environment-specific bits — `swap`, the real SSH reload
-that could lock you out, a from-zero `apt` install on a real Hetzner image — are
-validated by running `server setup --profile web` on the actual production VPS,
+that could lock you out, a from-zero `apt` install on a real cloud image — are
+validated by running `server setup --profile web` on a real, disposable VPS,
 then reconnecting as `deploy` and running `server confirm` and `server doctor`.
 That's the half that doesn't fit cleanly in a container; the container covers
 everything else, on every push.
+
+Recorded so far: Ubuntu 26.04 on an OVH VPS (2026-12-09). 22.04 and 24.04 have
+never been through it; the README's "Target & support" table is the reference.
 
 ## Cases
 
