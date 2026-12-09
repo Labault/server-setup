@@ -43,10 +43,8 @@ one (swap)**, never a non-swap drift. `doctor`'s guaranteed all-green / exit-0 i
 the VPS story.
 
 > The SSH cutover sequence itself (sshd -t, loopback key self-test, dead-man's
-> switch arm/rollback, `server confirm`) IS exercised here and was dogfooded on a
-> disposable Ubuntu VM during development — see the commit history for
-> `lib/deadman.sh` and the cutover. The container just can't speak to the one
-> guarantee that needs a remote network path.
+> switch arm/rollback, `server confirm`) IS exercised here. The container just
+> can't speak to the one guarantee that needs a remote network path.
 
 ## On a real VPS (the destructive half)
 
