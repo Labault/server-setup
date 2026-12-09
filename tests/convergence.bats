@@ -2,7 +2,7 @@
 # Non-destructive unit tests for the convergence plumbing. They source the libs
 # and exercise pure logic (manifest resolution, dispatcher totality, predicate
 # safety) — they never mutate the system, so they run anywhere, including CI and
-# a dev mac. The destructive end-to-end run is dogfooded on a real box (D15).
+# a dev mac. The destructive end-to-end run needs a real box (D15).
 load test_helper
 
 setup() {

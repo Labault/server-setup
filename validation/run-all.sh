@@ -8,7 +8,7 @@
 # depositing files in a temp dir like bootstrap. We converge a THROWAWAY
 # container, never the CI runner's host — we don't cut root SSH on an ephemeral
 # runner. The two things a container physically can't do (swapon; the real,
-# lock-you-out SSH reload) are dogfooded on the real VPS instead — see README.md.
+# lock-you-out SSH reload) need a real VPS instead — see README.md.
 #
 # Usage: [UBUNTU_VERSION=26.04] ./run-all.sh [--keep] [case-prefix...]
 #        UBUNTU_VERSION picks the box's release (default 24.04; CI runs a matrix)

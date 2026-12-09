@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 # Non-destructive tests for `server doctor`. The full green/red behaviour is
-# dogfooded on a real converged box (D15); here we check the wiring: doctor
+# only provable on a real converged box (D15); here we check the wiring: doctor
 # reuses the shared predicates (single source), renders status lines, and fails
 # clearly without a state file.
 load test_helper

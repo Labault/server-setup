@@ -48,7 +48,8 @@ Quality and tooling go through `make` (tools come from the machine, not the repo
   stays internal. `ufw-docker` is opt-in.
 - **Test asymmetry (D15):** `server-setup` can't harden its own ephemeral CI
   runner. The container harness covers the non-destructive parts; `swapon` and the
-  real lock-you-out SSH reload are dogfooded on the real VPS.
+  real lock-you-out SSH reload need a real VPS (README, "Target & support", lists
+  the releases that have been through one).
 
 ## Project rules
 

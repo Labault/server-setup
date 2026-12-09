@@ -7,7 +7,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../_lib.sh"
 # renders the rollback script (deadman_render_rollback); case 03 confirms right
 # away, so the firing is exercised nowhere. Here we arm a SHORT window, refuse to
 # confirm, wait, and assert SSH reverted to its pre-cutover (permissive) state.
-# The real lock-you-out reload on a live VPS stays dogfooded (D15) — this proves
+# The real lock-you-out reload needs a live VPS (D15) — this proves
 # the timer + rollback mechanics, which a container can do safely.
 
 DROPIN=/etc/ssh/sshd_config.d/00-server-setup.conf
