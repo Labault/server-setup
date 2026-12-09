@@ -29,7 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   option the CLI uses. One default differs and is kept on purpose: 26.04 ships
   chrony (with NTS), and the `timesync` unit still replaces it with
   `systemd-timesyncd`. The README now separates "supported" from "tested" per
-  release; real-machine validation of 26.04 is pending.
+  release. 26.04 was validated on a real OVH VPS on 2026-12-09: `web` profile
+  converged, cutover confirmed as `deploy`, `doctor` 18/18, real swap active,
+  password and root SSH refused.
 - The validation harness takes `UBUNTU_VERSION` (default 24.04) and CI runs it
   on 22.04, 24.04 and 26.04. Until now only 24.04 was exercised.
 

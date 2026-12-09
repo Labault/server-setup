@@ -163,12 +163,12 @@ See [docs/architecture.md](docs/architecture.md) for the layered Bash codebase
   | --- | --- | --- | --- |
   | 22.04 Jammy | yes | yes | never |
   | 24.04 Noble | yes | yes | yes (Hetzner VPS) |
-  | 26.04 Resolute | yes | yes | pending |
+  | 26.04 Resolute | yes | yes | yes (OVH VPS) |
 
   The container harness converges `minimal → docker → web` on a disposable box of
   that release ([validation/README.md](validation/README.md)). It can't prove the
   real `swapon` nor the real remote SSH reload: that half needs a real machine,
-  and only 24.04 has been through it so far.
+  and 24.04 and 26.04 have been through it.
 - **26.04 differs on two defaults.** `sudo` is `sudo-rs` (its `visudo -cf` and
   `NOPASSWD` drop-in work as with classic sudo, proven by the harness). And the
   release ships **chrony** (with NTS) as its time daemon: the `timesync` unit
